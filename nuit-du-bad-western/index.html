@@ -131,7 +131,7 @@ input:focus-visible,button:focus-visible,label.btn:focus-within{outline:3px soli
 .lbl .warn{color:var(--red);text-transform:none;letter-spacing:0;font-size:11px}
 .alert{border:2px solid var(--red);color:var(--red);background:var(--surface);border-radius:10px;padding:10px 14px;font-weight:700;max-width:80ch}
 .rkrow.dup .pos,.rkrow.dup .nm{color:var(--red)}
-.rkrow.dup input.rk-in{border-color:var(--red);box-shadow:0 0 0 1px var(--red)}
+.rkrow.dup input.rk-in{border-color:var(--red);box-shadow:0 0 0 1px var(--red)}.rkrow.bad .pos,.rkrow.bad .nm{color:#E8452C}.rkrow.bad input.rk-in{border-color:#E8452C;box-shadow:0 0 0 2px #E8452C;background:#3A1712}
 .lockbox{max-width:560px;margin:60px auto;display:flex;flex-direction:column;gap:16px;align-items:flex-start}
 .lockbox h2{font-family:var(--display);font-weight:400;font-size:28px}
 .round{display:flex;flex-direction:column;gap:14px}
@@ -539,20 +539,22 @@ function dupNames(){
   POULES.forEach(function(p){draft.teams[p].forEach(function(n){var k=n.trim().toLowerCase().replace(/\s+/g,' ');if(!k)return;if(seen[k])d[k]=n.trim();seen[k]=1;});});
   return d;
 }
+function isBad(n){return !VIEWER&&!!n.trim()&&draft.equipes.length>0&&!levelOf(n);}
 function isDup(n,d){var k=n.trim().toLowerCase().replace(/\s+/g,' ');return !!(k&&d[k]);}
 function viewPoules(){
   var d=dupNames(),dl=Object.keys(d).map(function(k){return d[k];});
-  var h='';
+  var h='',bl=[];POULES.forEach(function(p){draft.teams[p].forEach(function(n){if(isBad(n))bl.push(n.trim());});});
+  if(bl.length)h+='<div class="alert bad-alert" role="alert">'+(bl.length===1?'Le nom « '+esc(bl[0])+' » ne correspond à aucune équipe inscrite.':'Ces noms ne correspondent à aucune équipe inscrite : '+bl.map(function(x){return '« '+esc(x)+' »';}).join(', ')+'.')+' Vérifie l\u2019orthographe (cases en rouge).</div>';
   if(dl.length)h+='<div class="alert" role="alert">'+(dl.length===1?'L\u2019équipe « '+esc(dl[0])+' » est saisie deux fois.':'Ces équipes sont saisies plusieurs fois : '+dl.map(function(x){return '« '+esc(x)+' »';}).join(', ')+'.')+' Vérifie les poules surlignées en rouge.</div>';
   h+='<p class="intro">'+(editing()?'Entre le classement final de chaque poule. ':'')+'Les 1ers et 2es vont dans le tableau du haut (places 1 à 16), les 3es et 4es dans le tableau du bas (places 17 à 32).</p><div class="grid-p">';
   POULES.forEach(function(p){
     var names=draft.teams[p],filled=names.filter(function(n){return n.trim();}).length;
     h+='<section class="card" aria-label="Poule '+p+'"><header><h3>Poule '+p+'</h3><span class="chip'+(filled===4?' ok':'')+'">'+(filled===4?'Complète':filled+'/4')+'</span></header>';
     names.forEach(function(n,i){
-      var dup=isDup(n,d);
-      h+='<div class="rkrow'+(dup?' dup':'')+'"><span class="pos">'+ord(i+1)+'</span>';
+      var dup=isDup(n,d),bad=isBad(n);
+      h+='<div class="rkrow'+(dup?' dup':'')+(bad?' bad':'')+'"'+(bad?' title="Nom inconnu : vérifie l\u2019orthographe"':'')+'><span class="pos">'+ord(i+1)+'</span>';
       h+=lvDot(n);
-      if(editing())h+='<input class="rk-in" id="r-'+p+i+'" data-p="'+p+'" data-i="'+i+'" value="'+esc(n)+'" placeholder="Nom de l’équipe" autocomplete="off" list="dl-eq" aria-label="'+ord(i+1)+' de la poule '+p+'">';
+      if(editing())h+='<input class="rk-in" id="r-'+p+i+'" data-p="'+p+'" data-i="'+i+'" value="'+esc(n)+'" placeholder="Nom de l’équipe" autocomplete="off" aria-label="'+ord(i+1)+' de la poule '+p+'">';
       else h+='<span class="nm'+(n.trim()?'':' u')+'">'+(n.trim()?esc(n):'—')+'</span>';
       h+='<span class="tag '+(i<2?'h">HAUT':'b">BAS')+'</span></div>';
     });
