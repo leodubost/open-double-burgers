@@ -850,7 +850,7 @@ app.addEventListener('click',function(e){
   else if(a==='clear-no'){confirmClear=false;render();}
   else if(a==='clear-yes'){
     var pwi=document.getElementById('rz-pw');
-    if(!pwi||pwHash(pwi.value)!=='1ix9hac'){toast('Mot de passe incorrect. Rien n\u2019a été effacé.');if(pwi){pwi.value='';pwi.focus();}return;}
+    if(!pwi||pwHash(pwi.value)!=='1ekirg8'){toast('Mot de passe incorrect. Rien n\u2019a été effacé.');if(pwi){pwi.value='';pwi.focus();}return;}
     if(confirmClear==='all')POULES.forEach(function(p){draft.teams[p]=['','','',''];});
     draft.haut={};draft.bas={};draft.live={};confirmClear=false;persist();render();toast(OFFLINE?'Effacé.':'Effacé. Enregistre pour confirmer.');
   }
