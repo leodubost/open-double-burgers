@@ -146,7 +146,7 @@ table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
 .final td.pl{font-family:var(--display);width:3em;text-align:right;padding-right:14px}
 .final tr.podium td.pl{color:var(--red)}
 .final td.tb{color:var(--muted);font-size:12px;text-align:right;white-space:nowrap}
-.final td.u{color:var(--muted)}
+.final td.u{color:var(--muted)}.clswrap{display:flex;gap:18px;align-items:flex-start;flex-wrap:wrap}.clswrap .final{margin:0}.cls-main{flex:1 1 420px}.cls-side{flex:0 1 380px;position:sticky;top:12px}@media(max-width:820px){.cls-side{position:static;flex:1 1 100%}}
 .sep td{background:var(--chip);font-size:12px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);padding:6px}
 .tools{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:16px}
 .btnrow{display:flex;flex-wrap:wrap;gap:8px}
@@ -712,7 +712,7 @@ function viewBracket(sec,br){
   return h+'</div>';
 }
 function viewClassement(c){
-  var h='<table class="final"><tbody><tr class="sep"><td colspan="3">Tableau du haut</td></tr>';
+  var h='<div class="clswrap"><table class="final cls-main"><tbody><tr class="sep"><td colspan="3">Tableau du haut</td></tr>';
   for(var i=0;i<32;i++){
     if(i===16)h+='<tr class="sep"><td colspan="3">Tableau du bas</td></tr>';
     var t=i<16?c.haut.places[i]:c.bas.places[i-16];
@@ -724,9 +724,9 @@ function viewClassement(c){
   var catOf=function(n){var k=fold(n);for(var q=0;q<draft.equipes.length;q++){if(fold(draft.equipes[q].n)===k)return fold(draft.equipes[q].cat);}return '';};
   var best=function(cat){var all=c.haut.places.concat(c.bas.places);for(var q=0;q<32;q++){var t=all[q];if(!t||!t.known)return null;if(awarded[fold(t.name)])continue;if(catOf(t.name)===cat)return {t:t,pl:q+1};}return null;};
   var sp=[['Gagnant mixte',best('mixte')],['Gagnant double dame',best('femme')],['Gagnant consolante',cons&&cons.known?{t:cons,pl:17}:null]];
-  h+='<table class="final" style="margin-top:18px"><tbody><tr class="sep"><td colspan="3">Prix spéciaux</td></tr>';
+  h+='<table class="final cls-side"><tbody><tr class="sep"><td colspan="3">Prix spéciaux</td></tr>';
   sp.forEach(function(x){h+='<tr><td class="pl">★</td><td'+(x[1]?'':' class="u"')+'>'+(x[1]?esc(x[1].t.name):'—')+'</td><td class="tb">'+x[0]+(x[1]&&x[0]!=='Gagnant consolante'?' ('+ord(x[1].pl)+')':'')+'</td></tr>';});
-  return h+'</tbody></table>';
+  return h+'</tbody></table></div>';
 }
 
 function diffCount(){
