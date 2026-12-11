@@ -725,7 +725,7 @@ function viewClassement(c){
   var best=function(cat){var all=c.haut.places.concat(c.bas.places);for(var q=0;q<32;q++){var t=all[q];if(!t||!t.known)return null;if(awarded[fold(t.name)])continue;if(catOf(t.name)===cat)return {t:t,pl:q+1};}return null;};
   var sp=[['Gagnant mixte',best('mixte')],['Gagnant double dame',best('femme')],['Gagnant consolante',cons&&cons.known?{t:cons,pl:17}:null]];
   h+='<table class="final cls-side"><tbody><tr class="sep"><td colspan="3">Prix spéciaux</td></tr>';
-  sp.forEach(function(x){h+='<tr><td class="pl">★</td><td'+(x[1]?'':' class="u"')+'>'+(x[1]?esc(x[1].t.name):'—')+'</td><td class="tb">'+x[0]+(x[1]&&x[0]!=='Gagnant consolante'?' ('+ord(x[1].pl)+')':'')+'</td></tr>';});
+  sp.forEach(function(x){h+='<tr><td class="pl">★</td><td'+(x[1]?'':' class="u"')+'>'+(x[1]?esc(x[1].t.name):'—')+'</td><td class="tb">'+x[0]+'</td></tr>';});
   return h+'</tbody></table></div>';
 }
 
