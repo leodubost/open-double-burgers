@@ -496,7 +496,7 @@ function bracket(sec,prefix,base,slots){
       var n=bl.slots.length,W=[],L=[],ms=[];
       for(var k=0;k<n/2;k++){
         var a=bl.slots[2*k],b=bl.slots[2*k+1];num++;
-        var id=r+'_'+bl.off+'_'+k,label=prefix+num,s=sc(sec,id),ready=a.known&&b.known,w=ready?winner(s):null;
+        var id=r+'_'+bl.off+'_'+k,label=prefix+num,s=sc(sec,id),ready=a.known&&b.known,w=ready&&!isStale(s,a,b)?winner(s):null;
         ms.push({id:id,label:label,a:a,b:b,s:s,ready:ready});
         if(w==null){W.push({name:'Vainq. '+label,known:false});L.push({name:'Perdant '+label,known:false});}
         else{W.push(w===0?a:b);L.push(w===0?b:a);}
@@ -517,14 +517,16 @@ function cell(sec,k,i,val,enabled,name){
   return '<span class="sv'+(val==null?' e':'')+'">'+(val==null?'–':val)+'</span>';
 }
 function trow(t,state,c){return '<div class="tr'+(state?' '+state:'')+(t.known?'':' tbd')+'">'+(t.known?lvDot(t.name):'')+'<span class="tn" title="'+esc(t.name)+'">'+esc(t.name)+'</span>'+c+'</div>';}
-function matchErr(s,ready){
+function isStale(s,a,b){return s.length>=4&&(s[0]!=null||s[1]!=null)&&a.known&&b.known&&(fold(s[2]||'')!==fold(a.name)||fold(s[3]||'')!==fold(b.name));}
+function matchErr(s,ready,a,b){
   if(!ready||VIEWER)return '';
+  if(a&&b&&isStale(s,a,b))return 'Équipes changées : ressaisir le score';
   if((s[0]==null)!==(s[1]==null))return 'Score incomplet';
   if(s[0]!=null&&s[0]===s[1])return 'Égalité impossible';
   return '';
 }
 function match(sec,id,label,a,b,s,ready){
-  var w=ready?winner(s):null,err=matchErr(s,ready);
+  var w=ready&&!isStale(s,a,b)?winner(s):null,err=matchErr(s,ready,a,b);
   var sa=w==null?'':(w===0?'win':'lose'),sb=w==null?'':(w===1?'win':'lose');
   var lk=sec+':'+id,live=!!(ready&&w==null&&draft.live&&draft.live[lk]);
   var lv='';
@@ -683,7 +685,7 @@ function viewBracket(sec,br){
   var q=[{r:1,off:0}],trees=[];
   while(q.length){var t=q.shift();trees.push(t);for(var r=t.r;r<4;r++){var b0=map[r+'_'+t.off];q.push({r:r+1,off:t.off+(b0.to-b0.from+1)/2});}}
   trees.sort(function(a,b){return a.off-b.off;});
-  var nErr=0;br.rounds.forEach(function(rd){rd.blocks.forEach(function(bl){bl.matches.forEach(function(m){if(matchErr(m.s,m.ready))nErr++;});});});
+  var nErr=0;br.rounds.forEach(function(rd){rd.blocks.forEach(function(bl){bl.matches.forEach(function(m){if(matchErr(m.s,m.ready,m.a,m.b))nErr++;});});});
   var h=nErr?'<div class="alert" role="alert">'+(nErr===1?'1 match a un score à corriger.':nErr+' matchs ont un score à corriger.')+' Ils sont encadrés en rouge.</div>':'';
   h+='<p class="swipe">Fais glisser les tableaux vers la gauche pour voir la suite.</p>';
   h+='<p class="intro">Le tableau principal désigne les places '+(base+1)+' et '+(base+2)+'. Les équipes battues continuent dans les tableaux de classement plus bas, si bien que chaque équipe joue 4 matchs et finit à une place précise ('+(base+1)+' à '+(base+16)+').</p>';
@@ -807,6 +809,7 @@ app.addEventListener('change',function(e){
   if(t.classList.contains('sc')){
     var raw=t.value.trim(),v=raw===''?null:parseInt(raw,10);if(v!=null&&(isNaN(v)||v<0))v=null;if(v!=null&&v>99)v=99;
     var sec=t.dataset.sec,k=t.dataset.k,i=+t.dataset.i,cur=sc(sec,k).slice(0,2);cur[i]=v;
+    var mm=t.closest('.m'),tn=mm?mm.querySelectorAll('.tn'):[];if(tn.length===2){cur[2]=tn[0].textContent;cur[3]=tn[1].textContent;}
     if(cur[0]==null&&cur[1]==null)delete draft[sec][k];else draft[sec][k]=cur;queue();
   }else if(t.classList.contains('rk-in')){
     draft.teams[t.dataset.p][+t.dataset.i]=t.value.trim();queue();
