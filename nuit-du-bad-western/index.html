@@ -337,7 +337,7 @@ function cleanEq(e){
   var s=function(x){return typeof x==='string'?x.trim():'';};
   return {n:e.n.trim(),niv:LVNAME[e.niv]?e.niv:'n',cat:s(e.cat),j1:s(e.j1),j2:s(e.j2),j3:s(e.j3)};
 }
-function fold(s){return String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/\s+/g,' ').trim();}
+function fold(s){return String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[\u2018\u2019\u02bc\u0060\u00b4]/g,String.fromCharCode(39)).toLowerCase().replace(/\s+/g,' ').trim();}
 function levelOf(name){var k=fold(name);if(!k)return null;for(var i=0;i<draft.equipes.length;i++){if(fold(draft.equipes[i].n)===k)return draft.equipes[i].niv;}return null;}
 function lvDot(name){var l=levelOf(name);return l?'<span class="lvdot lv-'+l+'" title="'+esc(LVNAME[l])+'" aria-label="'+esc(LVNAME[l])+'"></span>':'';}
 
