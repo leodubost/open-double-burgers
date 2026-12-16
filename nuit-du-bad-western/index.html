@@ -85,8 +85,8 @@ input:focus-visible,button:focus-visible,label.btn:focus-within{outline:3px soli
 .tree-h span{font-size:13px;font-weight:700;color:var(--muted)}
 .bk-wrap{overflow-x:auto;padding-bottom:10px;-webkit-overflow-scrolling:touch}
 .bk{display:flex;align-items:stretch;gap:22px;width:max-content}
-.bk-col{display:flex;flex-direction:column;width:210px;flex:none}
-.res-col{width:130px}
+:root{--cw:300px}.bk-col{display:flex;flex-direction:column;width:var(--cw);flex:none}
+.bk-col.res-col{width:240px}
 .bk-h{font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);padding-bottom:4px;border-bottom:2px solid var(--line);margin-bottom:2px}
 .bk-body{flex:1;display:flex;flex-direction:column}
 .bk-pair{flex:1;display:flex;flex-direction:column;position:relative}
@@ -124,7 +124,7 @@ input:focus-visible,button:focus-visible,label.btn:focus-within{outline:3px soli
 .livechip.none{background:var(--chip);color:var(--muted);cursor:default}
 .bk .tr{min-height:34px;gap:6px}
 .bk .tr::before{width:6px;height:6px}
-.bk .tn{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bk .tn{font-size:14px;white-space:normal;overflow-wrap:anywhere;line-height:1.2}
 .bk input.sc{height:30px;width:2.4em;border-radius:6px;flex:none}
 .bk .sv{min-width:1.8em}
 .m.err{border-color:var(--red);box-shadow:0 0 0 1.5px var(--red)}
@@ -695,7 +695,7 @@ function viewBracket(sec,br){
     var first=map[t.r+'_'+t.off],from=first.from,to=first.to,cols=5-t.r;
     var title=t.off===0?'Tableau principal':(to-from===1?'Places '+from+' et '+to:'Places '+from+' à '+to);
     var sub=t.off===0?'Places '+from+' à '+to:'Entre les perdants du tour '+(t.r-1);
-    h+='<section class="tree"><div class="tree-h"><h2>'+title+'</h2><span>'+sub+'</span></div><div class="bk-wrap"><div class="bk">';
+    h+='<section class="tree"><div class="tree-h"><h2>'+title+'</h2><span>'+sub+'</span></div><div class="bk-wrap"><div class="bk" style="margin-left:calc('+(t.r-1)+' * (var(--cw) + 22px))">';
     for(var j=0;j<cols;j++){
       var ms=map[(t.r+j)+'_'+t.off].matches;
       h+='<div class="bk-col"><div class="bk-h">'+(t.off===0?COLN[cols-1-j]:'Tour '+(t.r+j))+'</div><div class="bk-body">';
@@ -710,7 +710,7 @@ function viewBracket(sec,br){
     html[t.off]=h;
   });
   h+='<div class="tgroups">';
-  [[0],[2,4,6],[8],[10,12,14]].forEach(function(g){
+  [[0],[2],[4],[6],[8],[10],[12],[14]].forEach(function(g){
     h+='<div class="tgroup">'+g.map(function(o){return html[o];}).join('')+'</div>';
   });
   return h+'</div>';
